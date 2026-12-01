@@ -185,29 +185,34 @@ const SalesOrderForm: React.FC = () => {
         setDeliveryLocations([]);
         return [];
       }
-      try {
-        const [productPage, locationPage] = await Promise.all([
-          productsApi.getProducts({
-            ...companyParams(),
-            customerUuid: customer,
-            limit: DROPDOWN_LIMIT,
-          }),
-          deliveryLocationsApi.getDeliveryLocations({
-            ...companyParams(),
-            customerUuid: customer,
-            limit: DROPDOWN_LIMIT,
-          }),
-        ]);
-        setProducts(productPage.data || []);
-        const locations = locationPage.data || [];
-        setDeliveryLocations(locations);
-        return locations;
-      } catch (err: any) {
-        logger.error('Error loading customer-scoped dropdowns:', err);
+      // Settled independently: a role with products but not delivery-zones
+      // permission gets a 403 on locations, which must not empty the products.
+      const [productResult, locationResult] = await Promise.allSettled([
+        productsApi.getProducts({
+          ...companyParams(),
+          customerUuid: customer,
+          limit: DROPDOWN_LIMIT,
+        }),
+        deliveryLocationsApi.getDeliveryLocations({
+          ...companyParams(),
+          customerUuid: customer,
+          limit: DROPDOWN_LIMIT,
+        }),
+      ]);
+      if (productResult.status === 'fulfilled') {
+        setProducts(productResult.value.data || []);
+      } else {
+        logger.error('Error loading products for cliente:', productResult.reason);
         setProducts([]);
+      }
+      if (locationResult.status === 'rejected') {
+        logger.error('Error loading delivery locations for cliente:', locationResult.reason);
         setDeliveryLocations([]);
         return [];
       }
+      const locations = locationResult.value.data || [];
+      setDeliveryLocations(locations);
+      return locations;
     },
     [companyParams],
   );
