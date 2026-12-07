@@ -98,7 +98,6 @@ const Modal: React.FC<ModalProps> = ({
         <div
           className="gd-modal-overlay fixed inset-0 transition-opacity"
           aria-hidden="true"
-          onClick={onClose}
         />
 
         <div

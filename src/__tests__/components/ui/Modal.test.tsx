@@ -59,16 +59,16 @@ describe('Modal', () => {
   });
 
   describe('Backdrop', () => {
-    it('should call onClose when backdrop is clicked', () => {
+    it('should not call onClose when backdrop is clicked', () => {
       const onClose = jest.fn();
       render(<Modal isOpen={true} onClose={onClose}>Content</Modal>);
 
       // Post-retheme the backdrop is `.gd-modal-overlay` (gold.css), not a
-      // `bg-opacity-75` utility. Same element, same onClick.
+      // `bg-opacity-75` utility. Only the X (or Escape) closes the modal.
       const backdrop = document.querySelector('.gd-modal-overlay');
       fireEvent.click(backdrop!);
 
-      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
     });
   });
 
