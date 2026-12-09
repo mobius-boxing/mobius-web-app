@@ -3480,6 +3480,7 @@
     "columns": {
       "name": "Name",
       "flags": "Attributes",
+      "convertsToUnits": "Converts to boxes",
       "actions": "Actions"
     },
     "empty": {
@@ -3489,7 +3490,8 @@
     "validation": {
       "nameRequired": "Name is required"
     },
-    "isSupplier": "Supplier (finishing companies)"
+    "isSupplier": "Supplier (finishing companies)",
+    "convertsToUnits": "Converts sheets into boxes"
   },
   "machines": {
     "title": "Machines",
@@ -4760,6 +4762,178 @@
       "quantityInvalid": "Enter a whole quantity greater than zero",
       "warehouseRequired": "The warehouse is required",
       "saved": "Receipt registered"
+    }
+  },
+  "productionTracking": {
+    "subtitle": "Production orders and their route: which machine each order is at",
+    "searchPlaceholder": "Search by order, product code or description, or customer...",
+    "empty": "No production orders to show",
+    "loadFailed": "Could not load the tracking data",
+    "noRoute": "No route",
+    "boxes": "{{quantity}} boxes",
+    "finishedBadge": "Finished",
+    "printLabel": "Print pallet label",
+    "registerAt": "Register at {{step}}",
+    "opNumber": "Order {{number}}",
+    "unit": {
+      "sheets": "sheets",
+      "units": "boxes"
+    },
+    "stepper": {
+      "skipped": "Skipped",
+      "producedWithWaste": "{{produced}} · waste {{waste}}",
+      "expected": "{{quantity}} {{unit}} in"
+    },
+    "status": {
+      "done": "Done",
+      "pending": "Pending",
+      "current": "Current",
+      "skipped": "Skipped"
+    },
+    "hint": {
+      "noPurchaseOrder": "No P.O. sent",
+      "supplierSkipOnly": "Supplier step: skip it from History",
+      "unassigned": "No pending step"
+    },
+    "chips": {
+      "retry": "Retry",
+      "summaryFailed": "Could not load the per-machine counts.",
+      "all": "All",
+      "finished": "Finished",
+      "unassigned": "No route: {{n}}",
+      "machine": "Machine",
+      "unassignedHint": "Open orders with no pending step or whose step lost its machine type: they show under All"
+    },
+    "columns": {
+      "op": "Order",
+      "product": "Product",
+      "customer": "Customer",
+      "quantity": "Quantity",
+      "deliveryDate": "Delivery",
+      "route": "Route",
+      "actions": "Actions"
+    },
+    "register": {
+      "title": "Register at {{step}}",
+      "titleGeneric": "Register production",
+      "noCurrentStep": "This order has no pending machine step.",
+      "input": "Came in: {{quantity}} {{unit}}",
+      "inputUnknown": "What came into this step is not known yet ({{unit}})",
+      "inputConverting": "{{quantity}} sheets go in · boxes are recorded",
+      "unit": "This step counts in {{unit}}",
+      "next": "Next: {{step}}",
+      "lastStep": "Last step: the order will be finished",
+      "produced": "Produced ({{unit}})",
+      "waste": "Waste ({{unit}})",
+      "machine": "Machine",
+      "noMachine": "Not specified",
+      "operator": "Operator",
+      "notes": "Notes",
+      "warehouse": "Finished-goods warehouse",
+      "selectWarehouse": "Select a warehouse",
+      "warehouseHint": "What was received for this order leaves its warehouse and the produced boxes enter this one.",
+      "warehouseRequired": "Select the finished-goods warehouse",
+      "producedInvalid": "Enter a whole produced quantity, zero or more",
+      "wasteInvalid": "Waste must be a whole number, zero or more",
+      "mismatchTitle": "Registering more than came in",
+      "mismatchBody": "{{input}} {{unit}} came in and you are registering {{produced}} produced plus {{waste}} waste. Confirm the quantities?",
+      "confirmMismatch": "Confirm and register",
+      "editQuantity": "Edit quantities",
+      "submit": "Register",
+      "failed": "Could not register the production",
+      "saved": "Production registered: order {{number}} moved to the next step",
+      "savedFinished": "Production registered: order {{number}} is finished"
+    },
+    "skip": {
+      "title": "Skip step {{step}}",
+      "permanent": "Skipping a step cannot be undone. The order moves to the next step.",
+      "closesRoute": "This is the last step: skipping it finishes the order with the quantity that came in, and cannot be undone.",
+      "reason": "Reason",
+      "reasonPlaceholder": "For example: this order needs no mounting",
+      "reasonRequired": "The reason is required",
+      "submit": "Skip step",
+      "failed": "Could not skip the step"
+    },
+    "history": {
+      "open": "History",
+      "title": "History of order {{number}}",
+      "titleGeneric": "Order history",
+      "ordered": "Ordered: {{quantity}} boxes",
+      "delivery": "delivery {{date}}",
+      "finished": "Finished by {{user}} on {{date}}",
+      "noSteps": "This order has no route: it finishes with the supplier receipt.",
+      "input": "{{quantity}} {{unit}} came in",
+      "closedBy": "Closed by {{user}} on {{date}}",
+      "skipReason": "Skipped: {{reason}}",
+      "line": "P.O. {{po}} to {{supplier}}: ordered {{ordered}}, received {{received}} sheets",
+      "receipt": "{{date}}: {{quantity}} sheets ({{units}} boxes) into {{warehouse}}, by {{user}}",
+      "report": "In {{input}} · produced {{produced}} · waste {{waste}} {{unit}}",
+      "reportBy": "Operator {{operator}} · entered by {{user}} on {{date}}",
+      "voidedBy": "Voided by {{user}} on {{date}}",
+      "void": "Void",
+      "voidTitle": "Void report",
+      "voidConfirm": "Void the {{step}} report ({{produced}} {{unit}})? The step becomes pending again.",
+      "voidConfirmFinish": "Void the {{step}} report ({{produced}} {{unit}})? The step becomes pending again, the order is no longer finished and stock goes back to how it was.",
+      "voidFailed": "Could not void the report",
+      "skip": "Skip step",
+      "finish": "Finished: {{quantity}} boxes into {{warehouse}} ({{consumed}} consumed from in-process stock)"
+    },
+    "label": {
+      "needsTotal": "Enter the total quantity to compute the pallets",
+      "palletization": "Palletization",
+      "palletizationPlaceholder": "Search palletization",
+      "title": "Pallet label for order {{number}}",
+      "customer": "Customer",
+      "deliveryAddress": "Delivery address",
+      "op": "Order",
+      "opHeadline": "Order {{number}}",
+      "salesOrder": "Sales order / customer P.O.",
+      "customerPo": "P.O. {{po}}",
+      "orderedQuantity": "Ordered quantity",
+      "code": "Code",
+      "description": "Description",
+      "route": "Route",
+      "boxesPerPackage": "Boxes per package",
+      "packagesPerLevel": "Packages per level",
+      "levelsPerPallet": "Levels per pallet",
+      "boxesPerPallet": "Boxes per pallet",
+      "totalQuantity": "Total quantity",
+      "palletQuantity": "Quantity on this pallet",
+      "pallet": "Pallet",
+      "palletOf": "Pallet {{pallet}} of {{total}}",
+      "notes": "Notes",
+      "date": "Date",
+      "user": "User",
+      "palletCount_one": "{{count}} pallet",
+      "palletCount_other": "{{count}} pallets",
+      "needsPerPallet": "No boxes per pallet: a single pallet with the total quantity is printed. Enter the boxes per pallet to split it.",
+      "rangeFrom": "From pallet",
+      "rangeTo": "To pallet",
+      "copies": "Copies per pallet",
+      "tooManyPages": "Too many labels for one print (at most {{max}} pages). Narrow the range or the copies.",
+      "printSummary": "Pallets {{from}} to {{to}}, {{copies}} copies each: {{pages}} pages",
+      "noPreview": "The preview appears once the pallets can be computed",
+      "print": "Print"
+    },
+    "errors": {
+      "STEP_NOT_CURRENT": "The step is no longer the current one: someone else registered or skipped it. Refresh the list.",
+      "STEP_IS_SUPPLIER": "The supplier step closes with the receipt, not with a production report.",
+      "ORDER_VOIDED": "The production order is voided.",
+      "ORDER_COMPLETED": "The production order is already finished.",
+      "QUANTITY_MISMATCH": "Produced plus waste exceeds what came in: confirm the quantities.",
+      "MACHINE_NOT_CANDIDATE": "The chosen machine does not belong to this step.",
+      "WAREHOUSE_REQUIRED": "Select the finished-goods warehouse.",
+      "WAREHOUSE_NOT_ALLOWED": "This step does not finish the route: it takes no warehouse.",
+      "REPORT_ALREADY_VOIDED": "The report was already voided.",
+      "LATER_STEP_CLOSED": "Cannot void: a later step is already registered or skipped.",
+      "FINISHED_STOCK_CHANGED": "Cannot void: this order's finished-goods stock has already changed.",
+      "ORDER_ROUTE_FINISHED": "This order's route is already finished.",
+      "FILTER_CONFLICT": "Cannot filter by machine and finished at the same time.",
+      "NOT_FOUND": "The order, step or report no longer exists.",
+      "ROUTE_IN_PROGRESS": "The route cannot change: the order already has received material or registered or skipped steps.",
+      "ROUTE_FINISHED_USE_VOID": "This order's route is finished: to reopen it, void the last report from Tracking → History.",
+      "SUPPLIER_CANNOT_CONVERT": "A supplier machine type cannot convert sheets into boxes.",
+      "REPORTED_BEFORE_PREVIOUS_STEP": "The date is before the previous step was closed."
     }
   }
 }

@@ -149,6 +149,12 @@ import {
   SupplierPurchaseOrderCreatePayload,
   SupplierPurchaseOrderUpdatePayload,
   SupplierTrackingLine,
+  TrackingOrder,
+  TrackingOrderDetail,
+  TrackingSummary,
+  PalletLabelData,
+  ProductionReportPayload,
+  StepSkipPayload,
   SupplierPurchaseOrderLine,
   SupplierReceiptPayload,
   SupplierReceiptResult,
@@ -2450,6 +2456,36 @@ export const productionOrdersApi = {
     machine: ProductionOrderLifecycleMachine,
   ): Promise<ProductionOrder> => {
     const response = await api.post(`/api/production-orders/${uuid}/${machine}`);
+    return response.data.data;
+  },
+  getTracking: async (params: Record<string, unknown> = {}): Promise<PaginatedResponse<TrackingOrder>> => {
+    const response = await api.get('/api/production-orders/tracking', { params });
+    const d = response.data;
+    return { data: d.data, total: d.totalCount, page: d.page, limit: d.limit, totalPages: d.totalPages };
+  },
+  getTrackingSummary: async (params: { search?: string } = {}): Promise<TrackingSummary> => {
+    const response = await api.get('/api/production-orders/tracking/summary', { params });
+    return response.data.data;
+  },
+  getSteps: async (uuid: string): Promise<TrackingOrderDetail> => {
+    const response = await api.get(`/api/production-orders/${uuid}/steps`);
+    return response.data.data;
+  },
+  /** 409 `QUANTITY_MISMATCH` unless `confirmMismatch: true` when produced + waste exceeds the step's input. */
+  createReport: async (uuid: string, stepUuid: string, data: ProductionReportPayload): Promise<TrackingOrderDetail> => {
+    const response = await api.post(`/api/production-orders/${uuid}/steps/${stepUuid}/reports`, data);
+    return response.data.data;
+  },
+  skipStep: async (uuid: string, stepUuid: string, data: StepSkipPayload): Promise<TrackingOrderDetail> => {
+    const response = await api.post(`/api/production-orders/${uuid}/steps/${stepUuid}/skip`, data);
+    return response.data.data;
+  },
+  voidReport: async (uuid: string, reportUuid: string): Promise<TrackingOrderDetail> => {
+    const response = await api.post(`/api/production-orders/${uuid}/reports/${reportUuid}/void`);
+    return response.data.data;
+  },
+  getLabel: async (uuid: string): Promise<PalletLabelData> => {
+    const response = await api.get(`/api/production-orders/${uuid}/label`);
     return response.data.data;
   },
 };

@@ -14,6 +14,8 @@ interface EntityAutocompleteProps {
   id?: string;
   'aria-label'?: string;
   'data-testid'?: string;
+  /** Typing searches without dropping the current value; it changes only when an option is picked or cleared. */
+  keepValueWhileTyping?: boolean;
 }
 
 const DEBOUNCE_MS = 300;
@@ -29,6 +31,7 @@ export const EntityAutocomplete: React.FC<EntityAutocompleteProps> = ({
   id,
   'aria-label': ariaLabel,
   'data-testid': testId,
+  keepValueWhileTyping = false,
 }) => {
   const { t } = useTranslation();
   const [text, setText] = useState(value?.label ?? '');
@@ -80,11 +83,12 @@ export const EntityAutocomplete: React.FC<EntityAutocompleteProps> = ({
     const handleOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false);
+        if (keepValueWhileTyping) setText(value?.label ?? '');
       }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [open]);
+  }, [open, keepValueWhileTyping, value]);
 
   const handleFocus = () => {
     setOpen(true);
@@ -95,7 +99,7 @@ export const EntityAutocomplete: React.FC<EntityAutocompleteProps> = ({
     setText(event.target.value);
     setHighlighted(-1);
     setOpen(true);
-    if (value) onChange(undefined);
+    if (value && !keepValueWhileTyping) onChange(undefined);
   };
 
   const selectOption = (option: FilterOption) => {
@@ -131,6 +135,7 @@ export const EntityAutocomplete: React.FC<EntityAutocompleteProps> = ({
     } else if (event.key === 'Escape') {
       setOpen(false);
       setHighlighted(-1);
+      if (keepValueWhileTyping) setText(value?.label ?? '');
     }
   };
 
@@ -202,7 +207,16 @@ export const EntityAutocomplete: React.FC<EntityAutocompleteProps> = ({
                   highlighted === index ? 'bg-primary-50 text-primary-700' : 'text-secondary-900'
                 }`}
               >
-                {option.label}
+                {option.count === undefined ? (
+                  option.label
+                ) : (
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="min-w-0">{option.label}</span>
+                    <span className="shrink-0 rounded-full bg-secondary-100 px-1.5 text-xs text-secondary-600">
+                      {option.count}
+                    </span>
+                  </span>
+                )}
               </li>
             ))
           )}

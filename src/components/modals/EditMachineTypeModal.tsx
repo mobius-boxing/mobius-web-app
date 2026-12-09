@@ -8,6 +8,14 @@ import Modal from '../ui/Modal';
 import Input from '../ui/Input';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import { ModalFooter } from '../ui/ModalFooter';
+import { localizeApiError } from '../production-tracking/trackingFormat';
+
+/**
+ * A disabled checkbox drops out of the submitted values, so a type switched to supplier would keep
+ * its stored `convertsToUnits: true` and the API would answer 400 SUPPLIER_CANNOT_CONVERT.
+ */
+export const supplierSafeConversion = (data: CreateMachineTypeForm): Pick<CreateMachineTypeForm, 'convertsToUnits'> =>
+  data.isSupplier ? { convertsToUnits: false } : {};
 
 interface Props {
   isOpen: boolean;
@@ -20,7 +28,7 @@ const EditMachineTypeModal: React.FC<Props> = ({ isOpen, onClose, onSuccess, mac
   const { t } = useTranslation();
 
   const {
-    form: { register, handleSubmit: formSubmit, formState: { errors }, reset },
+    form: { register, handleSubmit: formSubmit, formState: { errors }, reset, watch, setValue },
     loading,
     error,
     handleSubmit,
@@ -37,12 +45,20 @@ const EditMachineTypeModal: React.FC<Props> = ({ isOpen, onClose, onSuccess, mac
         requiresDie: machineType.requiresDie,
         requiresPlate: machineType.requiresPlate,
         isSupplier: machineType.isSupplier ?? false,
+        convertsToUnits: machineType.convertsToUnits ?? false,
       });
     }
   }, [isOpen, machineType, reset]);
 
+  const isSupplier = watch('isSupplier');
+  useEffect(() => {
+    if (isSupplier) setValue('convertsToUnits', false);
+  }, [isSupplier, setValue]);
+
   const onSubmit = handleSubmit((data) =>
-    machineTypesApi.updateMachineType(machineType!.uuid, data)
+    machineTypesApi
+      .updateMachineType(machineType!.uuid, { ...data, ...supplierSafeConversion(data) })
+      .catch((err) => localizeApiError(t, err))
   );
 
   return (
@@ -84,6 +100,10 @@ const EditMachineTypeModal: React.FC<Props> = ({ isOpen, onClose, onSuccess, mac
           <label className="flex items-center gap-2 text-sm text-secondary-700">
             <input type="checkbox" data-testid="machine-type-is-supplier" {...register('isSupplier')} />
             {t('machineTypes.isSupplier')}
+          </label>
+          <label className={`flex items-center gap-2 text-sm ${isSupplier ? 'text-secondary-400' : 'text-secondary-700'}`}>
+            <input type="checkbox" data-testid="machine-type-converts-to-units" disabled={Boolean(isSupplier)} {...register('convertsToUnits')} />
+            {t('machineTypes.convertsToUnits')}
           </label>
         </div>
         <ModalFooter onCancel={handleClose} loading={loading} submitText={t('machineTypes.editButton')} />

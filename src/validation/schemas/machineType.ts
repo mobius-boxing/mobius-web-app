@@ -36,6 +36,7 @@ export const createMachineTypeSchema = (t: Translate) =>
     requiresDie: boolean(),
     requiresPlate: boolean(),
     isSupplier: boolean(),
+    convertsToUnits: boolean(),
   });
 
 export const editMachineTypeSchema = (t: Translate) =>

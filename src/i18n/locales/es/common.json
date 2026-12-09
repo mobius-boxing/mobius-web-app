@@ -3480,6 +3480,7 @@
     "columns": {
       "name": "Nombre",
       "flags": "Atributos",
+      "convertsToUnits": "Convierte a cajas",
       "actions": "Acciones"
     },
     "empty": {
@@ -3489,7 +3490,8 @@
     "validation": {
       "nameRequired": "El nombre es obligatorio"
     },
-    "isSupplier": "Proveedor (terminadoras)"
+    "isSupplier": "Proveedor (terminadoras)",
+    "convertsToUnits": "Convierte planchas en cajas"
   },
   "machines": {
     "title": "Máquinas",
@@ -4760,6 +4762,178 @@
       "quantityInvalid": "Ingrese una cantidad entera mayor que cero",
       "warehouseRequired": "El depósito es obligatorio",
       "saved": "Recepción registrada"
+    }
+  },
+  "productionTracking": {
+    "subtitle": "Órdenes de producción y su ruta: en qué máquina está cada pedido",
+    "searchPlaceholder": "Buscar por OP, código o descripción del producto, o cliente...",
+    "empty": "No hay órdenes de producción para mostrar",
+    "loadFailed": "No se pudieron cargar los datos de seguimiento",
+    "noRoute": "Sin ruta",
+    "boxes": "{{quantity}} cajas",
+    "finishedBadge": "Terminado",
+    "printLabel": "Imprimir marbete",
+    "registerAt": "Registrar en {{step}}",
+    "opNumber": "OP {{number}}",
+    "unit": {
+      "sheets": "planchas",
+      "units": "cajas"
+    },
+    "stepper": {
+      "skipped": "Saltada",
+      "producedWithWaste": "{{produced}} · desp. {{waste}}",
+      "expected": "entran {{quantity}} {{unit}}"
+    },
+    "status": {
+      "done": "Terminada",
+      "pending": "Pendiente",
+      "current": "Actual",
+      "skipped": "Saltada"
+    },
+    "hint": {
+      "noPurchaseOrder": "Sin OC enviada",
+      "supplierSkipOnly": "Etapa de proveedor: se salta desde Historia",
+      "unassigned": "Sin etapa pendiente"
+    },
+    "chips": {
+      "retry": "Reintentar",
+      "summaryFailed": "No se pudieron cargar los contadores por máquina.",
+      "all": "Todas",
+      "finished": "Terminadas",
+      "unassigned": "Sin ruta: {{n}}",
+      "machine": "Máquina",
+      "unassignedHint": "Órdenes abiertas sin etapa pendiente o cuya etapa perdió su tipo de máquina: aparecen en Todas"
+    },
+    "columns": {
+      "op": "OP",
+      "product": "Producto",
+      "customer": "Cliente",
+      "quantity": "Cantidad",
+      "deliveryDate": "Entrega",
+      "route": "Ruta",
+      "actions": "Acciones"
+    },
+    "register": {
+      "title": "Registrar en {{step}}",
+      "titleGeneric": "Registrar producción",
+      "noCurrentStep": "Esta orden no tiene una etapa de máquina pendiente.",
+      "input": "Entraron: {{quantity}} {{unit}}",
+      "inputUnknown": "Lo que entró a esta etapa no se conoce todavía ({{unit}})",
+      "inputConverting": "Entran {{quantity}} planchas · se registran cajas",
+      "unit": "Esta etapa cuenta en {{unit}}",
+      "next": "Sigue: {{step}}",
+      "lastStep": "Último paso: el pedido queda terminado",
+      "produced": "Producido ({{unit}})",
+      "waste": "Desperdicio ({{unit}})",
+      "machine": "Máquina",
+      "noMachine": "Sin especificar",
+      "operator": "Operario",
+      "notes": "Observaciones",
+      "warehouse": "Depósito de producto terminado",
+      "selectWarehouse": "Elegí un depósito",
+      "warehouseHint": "Lo recibido de esta OP sale de su depósito y lo producido entra en este.",
+      "warehouseRequired": "Elegí el depósito de producto terminado",
+      "producedInvalid": "Ingresá una cantidad producida entera, cero o mayor",
+      "wasteInvalid": "El desperdicio tiene que ser un número entero, cero o mayor",
+      "mismatchTitle": "Se registra más de lo que entró",
+      "mismatchBody": "Entraron {{input}} {{unit}} y estás registrando {{produced}} producidas más {{waste}} de desperdicio. ¿Confirmás las cantidades?",
+      "confirmMismatch": "Confirmar y registrar",
+      "editQuantity": "Corregir cantidades",
+      "submit": "Registrar",
+      "failed": "No se pudo registrar la producción",
+      "saved": "Producción registrada: la OP {{number}} pasó a la etapa siguiente",
+      "savedFinished": "Producción registrada: la OP {{number}} quedó terminada"
+    },
+    "skip": {
+      "title": "Saltar etapa {{step}}",
+      "permanent": "Saltar una etapa no se puede deshacer. El pedido pasa a la etapa siguiente.",
+      "closesRoute": "Es la última etapa: al saltarla el pedido queda terminado con la cantidad que entró, y no se puede deshacer.",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Por ejemplo: este pedido no lleva montaje",
+      "reasonRequired": "El motivo es obligatorio",
+      "submit": "Saltar etapa",
+      "failed": "No se pudo saltar la etapa"
+    },
+    "history": {
+      "open": "Historia",
+      "title": "Historia de la OP {{number}}",
+      "titleGeneric": "Historia de la OP",
+      "ordered": "Pedido: {{quantity}} cajas",
+      "delivery": "entrega {{date}}",
+      "finished": "Terminada por {{user}} el {{date}}",
+      "noSteps": "Esta orden no tiene ruta: termina con la recepción del proveedor.",
+      "input": "Entraron {{quantity}} {{unit}}",
+      "closedBy": "Cerrada por {{user}} el {{date}}",
+      "skipReason": "Saltada: {{reason}}",
+      "line": "OC {{po}} a {{supplier}}: pedidas {{ordered}}, recibidas {{received}} planchas",
+      "receipt": "{{date}}: {{quantity}} planchas ({{units}} cajas) en {{warehouse}}, por {{user}}",
+      "report": "Entraron {{input}} · producidas {{produced}} · desperdicio {{waste}} {{unit}}",
+      "reportBy": "Operario {{operator}} · cargado por {{user}} el {{date}}",
+      "voidedBy": "Anulado por {{user}} el {{date}}",
+      "void": "Anular",
+      "voidTitle": "Anular registro",
+      "voidConfirm": "¿Anular el registro de {{step}} ({{produced}} {{unit}})? La etapa vuelve a quedar pendiente.",
+      "voidConfirmFinish": "¿Anular el registro de {{step}} ({{produced}} {{unit}})? La etapa vuelve a quedar pendiente, el pedido deja de estar terminado y el stock vuelve a como estaba.",
+      "voidFailed": "No se pudo anular el registro",
+      "skip": "Saltar etapa",
+      "finish": "Terminado: {{quantity}} cajas en {{warehouse}} (se consumieron {{consumed}} del stock en proceso)"
+    },
+    "label": {
+      "needsTotal": "Cargá la cantidad total para calcular los pallets",
+      "palletization": "Paletizado",
+      "palletizationPlaceholder": "Buscar paletizado",
+      "title": "Marbete de la OP {{number}}",
+      "customer": "Cliente",
+      "deliveryAddress": "Dirección de entrega",
+      "op": "OP",
+      "opHeadline": "OP {{number}}",
+      "salesOrder": "Pedido / OC del cliente",
+      "customerPo": "OC {{po}}",
+      "orderedQuantity": "Cantidad pedida",
+      "code": "Código",
+      "description": "Descripción",
+      "route": "Ruta",
+      "boxesPerPackage": "Cajas por paquete",
+      "packagesPerLevel": "Paquetes por nivel",
+      "levelsPerPallet": "Niveles por pallet",
+      "boxesPerPallet": "Cajas por pallet",
+      "totalQuantity": "Cantidad total",
+      "palletQuantity": "Cantidad en este pallet",
+      "pallet": "Pallet",
+      "palletOf": "Pallet {{pallet}} de {{total}}",
+      "notes": "Observaciones",
+      "date": "Fecha",
+      "user": "Usuario",
+      "palletCount_one": "{{count}} pallet",
+      "palletCount_other": "{{count}} pallets",
+      "needsPerPallet": "Sin cajas por pallet: se imprime un solo pallet con la cantidad total. Cargá las cajas por pallet para dividirla.",
+      "rangeFrom": "Desde pallet",
+      "rangeTo": "Hasta pallet",
+      "copies": "Copias por pallet",
+      "tooManyPages": "Son demasiadas etiquetas para una sola impresión (máximo {{max}} páginas). Achicá el rango o las copias.",
+      "printSummary": "Pallets {{from}} a {{to}}, {{copies}} copias de cada uno: {{pages}} hojas",
+      "noPreview": "La vista previa aparece cuando se pueden calcular los pallets",
+      "print": "Imprimir"
+    },
+    "errors": {
+      "STEP_NOT_CURRENT": "La etapa ya no es la actual: otro usuario la registró o la saltó. Actualizá la lista.",
+      "STEP_IS_SUPPLIER": "La etapa del proveedor se cierra con la recepción, no con un registro de producción.",
+      "ORDER_VOIDED": "La orden de producción está anulada.",
+      "ORDER_COMPLETED": "La orden de producción ya está terminada.",
+      "QUANTITY_MISMATCH": "Lo producido más el desperdicio supera lo que entró: confirmá las cantidades.",
+      "MACHINE_NOT_CANDIDATE": "La máquina elegida no corresponde a esta etapa.",
+      "WAREHOUSE_REQUIRED": "Elegí el depósito de producto terminado.",
+      "WAREHOUSE_NOT_ALLOWED": "Esta etapa no termina la ruta: no lleva depósito.",
+      "REPORT_ALREADY_VOIDED": "El registro ya estaba anulado.",
+      "LATER_STEP_CLOSED": "No se puede anular: una etapa posterior ya está registrada o saltada.",
+      "FINISHED_STOCK_CHANGED": "No se puede anular: el stock de producto terminado de esta OP ya cambió.",
+      "ORDER_ROUTE_FINISHED": "La ruta de esta orden ya está terminada.",
+      "FILTER_CONFLICT": "No se puede filtrar por máquina y por terminadas a la vez.",
+      "NOT_FOUND": "La orden, la etapa o el registro ya no existen.",
+      "ROUTE_IN_PROGRESS": "No se puede cambiar la ruta: la orden ya tiene material recibido o etapas registradas o saltadas.",
+      "ROUTE_FINISHED_USE_VOID": "La ruta de esta orden está terminada: para reabrirla anulá el último registro desde Seguimiento → Historia.",
+      "SUPPLIER_CANNOT_CONVERT": "Un tipo de máquina de proveedor no puede convertir planchas en cajas.",
+      "REPORTED_BEFORE_PREVIOUS_STEP": "La fecha es anterior al cierre de la etapa anterior."
     }
   }
 }

@@ -1493,6 +1493,7 @@ export interface MachineType {
   corrugated: boolean;
   generatesSheets?: boolean | null;
   isSupplier: boolean;
+  convertsToUnits: boolean;
   createdAt?: string;
 }
 
@@ -1505,6 +1506,7 @@ export interface CreateMachineTypeForm {
   corrugated?: boolean;
   generatesSheets?: boolean;
   isSupplier?: boolean;
+  convertsToUnits?: boolean;
   companyId?: string;
 }
 
@@ -2441,4 +2443,134 @@ export interface ProductStock {
   comments?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ── Production route tracking (terminadora-route-tracking/model.md) ─────────
+
+export const TRACKING_STEP_STATUSES = ['pending', 'done', 'skipped'] as const;
+export type TrackingStepStatus = (typeof TRACKING_STEP_STATUSES)[number];
+export const TRACKING_STEP_UNITS = ['sheets', 'units'] as const;
+export type TrackingStepUnit = (typeof TRACKING_STEP_UNITS)[number];
+
+export interface TrackingStep {
+  uuid: string;
+  number: number;
+  name: string;
+  machineType: { uuid: string } | null;
+  isSupplier: boolean;
+  convertsToUnits: boolean;
+  unit: TrackingStepUnit;
+  status: TrackingStepStatus;
+  /** Pending and the only pending step: closing it finishes the route. */
+  closesRoute: boolean;
+  inputQuantity: number | null;
+  producedQuantity: number | null;
+  wasteQuantity: number | null;
+  closedAt: string | null;
+  closedByUser: string | null;
+  skipReason: string | null;
+}
+
+/** A row of `GET /production-orders/tracking` (Seguimiento). */
+export interface TrackingOrder {
+  uuid: string;
+  number: string;
+  product: { uuid: string; code: string; description: string | null };
+  customer: { uuid: string; name: string } | null;
+  quantity: number;
+  deliveryDate: string | null;
+  finished: boolean;
+  completedAt: string | null;
+  completedByUser: string | null;
+  sheetsPerUnit: number;
+  currentStepUuid: string | null;
+  steps: TrackingStep[];
+  /** Null unless the OP's line is on a sent/completed purchase order. */
+  supplierLine: SupplierTrackingLine | null;
+}
+
+export interface ProductionReport {
+  uuid: string;
+  unit: TrackingStepUnit;
+  inputQuantity: number;
+  producedQuantity: number;
+  wasteQuantity: number;
+  machine: { uuid: string; code: string } | null;
+  operator: string;
+  notes: string | null;
+  reportedAt: string;
+  reportedByUser: string;
+  voidedAt: string | null;
+  voidedByUser: string | null;
+  createdAt: string;
+}
+
+export interface TrackingCandidateMachine {
+  uuid: string;
+  code: string | null;
+  description: string | null;
+  isPrimary: boolean;
+}
+
+export interface TrackingStepDetail extends TrackingStep {
+  reports: ProductionReport[];
+  candidateMachines: TrackingCandidateMachine[];
+  receipts: SupplierReceipt[];
+  finish: {
+    quantity: number;
+    consumedQuantity: number;
+    warehouse: { uuid: string; name: string };
+    productStock: { uuid: string };
+  } | null;
+}
+
+/** `GET /production-orders/:uuid/steps`. */
+export interface TrackingOrderDetail extends Omit<TrackingOrder, 'steps'> {
+  steps: TrackingStepDetail[];
+}
+
+export interface TrackingSummary {
+  open: number;
+  finished: number;
+  byMachineType: { machineType: { uuid: string; name: string }; isSupplier: boolean; count: number }[];
+  unassigned: number;
+}
+
+/** `GET /production-orders/:uuid/label`. */
+export interface PalletLabelData {
+  productionOrder: { uuid: string; number: string };
+  customer: { name: string } | null;
+  deliveryAddress: string | null;
+  salesOrder: { number: string; purchaseOrder: string | null } | null;
+  orderedQuantity: number;
+  finishedQuantity: number | null;
+  product: { code: string; description: string | null };
+  route: { number: number; name: string; status: TrackingStepStatus }[];
+  palletization: {
+    uuid: string;
+    name: string;
+    boxesPerPackage: number;
+    packagesPerLevel: number;
+    levelsPerPallet: number;
+    additionalPackages: number;
+    boxesPerPallet: number;
+  } | null;
+  labelsPerPallet: number;
+  labelText: string | null;
+}
+
+export interface ProductionReportPayload {
+  producedQuantity: number;
+  wasteQuantity?: number;
+  machineUuid?: string | null;
+  operator?: string;
+  notes?: string | null;
+  reportedAt?: string;
+  confirmMismatch?: boolean;
+  warehouseUuid?: string;
+}
+
+export interface StepSkipPayload {
+  reason: string;
+  warehouseUuid?: string;
 }

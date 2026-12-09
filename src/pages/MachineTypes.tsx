@@ -90,6 +90,15 @@ const MachineTypes: React.FC = () => {
         </span>
       ),
     },
+    {
+      key: 'convertsToUnits',
+      header: t('machineTypes.columns.convertsToUnits'),
+      render: (_: any, mt: MachineType) => (
+        <span className="text-sm text-secondary-500" data-testid={`machine-type-converts-${mt.uuid}`}>
+          {mt.convertsToUnits ? t('common.yes') : t('common.no')}
+        </span>
+      ),
+    },
     withHistory('machine_types', t, {
       key: 'actions',
       header: t('machineTypes.columns.actions'),

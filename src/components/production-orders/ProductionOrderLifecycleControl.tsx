@@ -6,6 +6,8 @@ import { ProductionOrder, ProductionOrderLifecycleMachine } from '../../types';
 import { productionOrdersApi } from '../../services/api';
 import { usePermissions } from '../../hooks/usePermissions';
 import { logger } from '../../utils/logger';
+import { ErrorMessage } from '../ui/ErrorMessage';
+import { knownErrorMessage } from '../production-tracking/trackingFormat';
 
 interface Props {
   order: ProductionOrder;
@@ -66,14 +68,17 @@ const ProductionOrderLifecycleControl: React.FC<Props> = ({ order, onChanged }) 
   const { t } = useTranslation();
   const { has } = usePermissions();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const canAct = has('production-orders.edit');
 
   const act = async (path: ProductionOrderLifecycleMachine) => {
     try {
       setBusy(true);
+      setError(null);
       onChanged(await productionOrdersApi.lifecycle(order.uuid, path));
     } catch (err) {
       logger.error('Production order lifecycle action failed:', err);
+      setError(knownErrorMessage(t, err) ?? null);
     } finally {
       setBusy(false);
     }
@@ -83,6 +88,7 @@ const ProductionOrderLifecycleControl: React.FC<Props> = ({ order, onChanged }) 
 
   return (
     <div className="space-y-2" data-testid="production-order-lifecycle">
+      <ErrorMessage message={error} />
       {MACHINES.map((machine) => {
         const setAt = order[machine.setAt] as string | null | undefined;
         const cancelledAt = order[machine.cancelledAt] as string | null | undefined;

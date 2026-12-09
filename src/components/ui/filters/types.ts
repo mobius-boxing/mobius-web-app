@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 export interface FilterOption {
   value: string;
   label: string;
+  /** Shown as a right-aligned badge in the dropdown only, never in the input. */
+  count?: number;
 }
 
 interface FilterBase {

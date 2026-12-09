@@ -10,6 +10,7 @@ import { supplierPurchaseOrdersApi, warehousesApi } from '../../services/api';
 import useEffectiveCompany from '../../hooks/useEffectiveCompany';
 import { SupplierTrackingLine, Warehouse } from '../../types';
 import { logger } from '../../utils/logger';
+import { knownErrorMessage } from '../production-tracking/trackingFormat';
 
 interface Props {
   isOpen: boolean;
@@ -91,7 +92,7 @@ const ReceiptModal: React.FC<Props> = ({ isOpen, line, onClose, onSuccess }) => 
       } else {
         logger.error('Error registering supplier receipt:', err);
         setConfirming(false);
-        setError(data?.message || t('supplierTracking.receipt.failed'));
+        setError(knownErrorMessage(t, err) ?? (data?.message || t('supplierTracking.receipt.failed')));
       }
     } finally {
       setSaving(false);
