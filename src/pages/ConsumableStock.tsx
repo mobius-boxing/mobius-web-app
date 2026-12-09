@@ -177,6 +177,7 @@ const ConsumableStockPage: React.FC = () => {
   const {
     filteredData: consumableStock,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -219,7 +220,7 @@ const ConsumableStockPage: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && consumableStock.length === 0 ? (
+            {!loading && consumableStock.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Package className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('consumableStock.empty.title')}</h3>
@@ -238,6 +239,7 @@ const ConsumableStockPage: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('consumableStock.empty.title')}
                   columns={columns}
                   data={consumableStock}
                   loading={loading}

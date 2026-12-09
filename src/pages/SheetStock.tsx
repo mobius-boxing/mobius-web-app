@@ -177,6 +177,7 @@ const SheetStockPage: React.FC = () => {
   const {
     filteredData: sheetStock,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -219,7 +220,7 @@ const SheetStockPage: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && sheetStock.length === 0 ? (
+            {!loading && sheetStock.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Package className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('sheetStock.empty.title')}</h3>
@@ -238,6 +239,7 @@ const SheetStockPage: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('sheetStock.empty.title')}
                   columns={columns}
                   data={sheetStock}
                   loading={loading}

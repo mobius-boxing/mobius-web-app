@@ -140,6 +140,7 @@ const Palletizations: React.FC = () => {
   );
 
   const { filteredData: palletizations, loading,
+  hasActiveQuery,
     search,
     filterBarProps, refresh, paginationProps } =
     useEntityList<Palletization>({ fetchFn: fetchPalletizations, searchFields: ['code', 'name', 'description'],
@@ -168,7 +169,7 @@ const Palletizations: React.FC = () => {
 
         <div className="bg-white rounded-lg shadow-sm border border-secondary-200">
           <div className="p-6">
-            {!loading && palletizations.length === 0 ? (
+            {!loading && palletizations.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Boxes className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('palletizations.empty.title')}</h3>
@@ -178,7 +179,7 @@ const Palletizations: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={palletizations} loading={loading} listId="palletizations" />
+                <Table columns={columns} data={palletizations} loading={loading} listId="palletizations" emptyMessage={t('palletizations.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

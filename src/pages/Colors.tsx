@@ -159,6 +159,7 @@ const Colors: React.FC = () => {
   const {
     filteredData: colors,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -201,7 +202,7 @@ const Colors: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && colors.length === 0 ? (
+            {!loading && colors.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('colors.empty.title')}</h3>
@@ -220,6 +221,7 @@ const Colors: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('colors.empty.title')}
                   columns={columns}
                   data={colors}
                   loading={loading}

@@ -138,6 +138,7 @@ const PalletTypes: React.FC = () => {
   );
 
   const { filteredData: palletTypes, loading,
+  hasActiveQuery,
     search,
     filterBarProps, refresh, paginationProps } =
     useEntityList<PalletType>({ fetchFn: fetchPalletTypes, searchFields: ['code', 'description'],
@@ -166,7 +167,7 @@ const PalletTypes: React.FC = () => {
 
         <div className="bg-white rounded-lg shadow-sm border border-secondary-200">
           <div className="p-6">
-            {!loading && palletTypes.length === 0 ? (
+            {!loading && palletTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('palletTypes.empty.title')}</h3>
@@ -176,7 +177,7 @@ const PalletTypes: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={palletTypes} loading={loading} listId="pallet-types" />
+                <Table columns={columns} data={palletTypes} loading={loading} listId="pallet-types" emptyMessage={t('palletTypes.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

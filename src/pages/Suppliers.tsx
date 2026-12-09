@@ -183,6 +183,7 @@ const Suppliers: React.FC = () => {
   const {
     filteredData: suppliers,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -225,7 +226,7 @@ const Suppliers: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && suppliers.length === 0 ? (
+            {!loading && suppliers.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Truck className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('suppliers.empty.title')}</h3>
@@ -244,6 +245,7 @@ const Suppliers: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('suppliers.empty.title')}
                   columns={columns}
                   data={suppliers}
                   loading={loading}

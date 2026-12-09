@@ -148,6 +148,7 @@ const CustomerCategories: React.FC = () => {
   const {
     filteredData: categories,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -190,7 +191,7 @@ const CustomerCategories: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && categories.length === 0 ? (
+            {!loading && categories.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Tag className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('customerCategories.empty.title')}</h3>
@@ -209,6 +210,7 @@ const CustomerCategories: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('customerCategories.empty.title')}
                   columns={columns}
                   data={categories}
                   loading={loading}

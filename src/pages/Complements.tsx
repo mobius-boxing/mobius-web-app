@@ -150,6 +150,7 @@ const Complements: React.FC = () => {
   const {
     filteredData: complements,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -192,7 +193,7 @@ const Complements: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && complements.length === 0 ? (
+            {!loading && complements.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('complements.empty.title')}</h3>
@@ -211,6 +212,7 @@ const Complements: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('complements.empty.title')}
                   columns={columns}
                   data={complements}
                   loading={loading}

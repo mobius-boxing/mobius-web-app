@@ -171,6 +171,7 @@ const ToolingTypes: React.FC = () => {
   const {
     filteredData: toolingTypes,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -213,7 +214,7 @@ const ToolingTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && toolingTypes.length === 0 ? (
+            {!loading && toolingTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Wrench className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('toolingTypes.empty.title')}</h3>
@@ -232,6 +233,7 @@ const ToolingTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('toolingTypes.empty.title')}
                   columns={columns}
                   data={toolingTypes}
                   loading={loading}

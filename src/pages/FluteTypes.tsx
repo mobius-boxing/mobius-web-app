@@ -166,6 +166,7 @@ const FluteTypes: React.FC = () => {
   const {
     filteredData: fluteTypes,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -208,7 +209,7 @@ const FluteTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && fluteTypes.length === 0 ? (
+            {!loading && fluteTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('fluteTypes.empty.title')}</h3>
@@ -227,6 +228,7 @@ const FluteTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('fluteTypes.empty.title')}
                   columns={columns}
                   data={fluteTypes}
                   loading={loading}

@@ -29,9 +29,10 @@ describe('Table wheel → horizontal scroll', () => {
     expect(scroller.scrollLeft).toBe(200);
   });
 
-  it('re-attaches after the loading skeleton is replaced by the table', () => {
+  it('keeps working when loading skeleton rows are replaced by data', () => {
     const { container, rerender } = render(<Table columns={columns} data={[]} loading />);
-    expect(container.querySelector('table')).toBeNull();
+    expect(container.querySelector('thead')).not.toBeNull();
+    expect(container.querySelectorAll('[data-testid="table-skeleton-row"]').length).toBeGreaterThan(0);
 
     rerender(<Table columns={columns} data={data} />);
     const scroller = container.querySelector('table')!.parentElement as HTMLElement;

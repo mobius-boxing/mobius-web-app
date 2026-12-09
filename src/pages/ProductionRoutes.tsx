@@ -164,6 +164,7 @@ const ProductionRoutes: React.FC = () => {
   );
 
   const { filteredData: routes, loading,
+  hasActiveQuery,
     filterBarProps, refresh, paginationProps } =
     useEntityList<ProductionRoute>({ fetchFn: fetchRoutes, searchFields: ['name'],
     filterDefs, });
@@ -197,7 +198,7 @@ const ProductionRoutes: React.FC = () => {
 
         <div className="bg-white rounded-lg shadow-sm border border-secondary-200">
           <div className="p-6">
-            {!loading && routes.length === 0 ? (
+            {!loading && routes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <RouteIcon className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('productionRoutes.empty.title')}</h3>
@@ -205,7 +206,7 @@ const ProductionRoutes: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={routes} loading={loading} listId="production-routes" />
+                <Table columns={columns} data={routes} loading={loading} listId="production-routes" emptyMessage={t('productionRoutes.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

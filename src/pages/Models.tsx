@@ -140,6 +140,7 @@ const Models: React.FC = () => {
   );
 
   const { filteredData: models, loading,
+  hasActiveQuery,
     search,
     filterBarProps, refresh, paginationProps } =
     useEntityList<Model>({ fetchFn: fetchModels, searchFields: ['code', 'description'],
@@ -174,7 +175,7 @@ const Models: React.FC = () => {
 
         <div className="bg-white rounded-lg shadow-sm border border-secondary-200">
           <div className="p-6">
-            {!loading && models.length === 0 ? (
+            {!loading && models.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Box className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('models.empty.title')}</h3>
@@ -184,7 +185,7 @@ const Models: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={models} loading={loading} listId="models" />
+                <Table columns={columns} data={models} loading={loading} listId="models" emptyMessage={t('models.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

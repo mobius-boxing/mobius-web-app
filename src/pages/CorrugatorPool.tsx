@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, Layers } from 'lucide-react';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
-import { TableSkeleton } from '../components/ui/Skeleton';
+import { SkeletonRows } from '../components/ui/Skeleton';
 import { SearchInput } from '../components/ui/SearchInput';
 import CreatePlanModal from '../components/corrugator/CreatePlanModal';
 import { corrugatorPlansApi } from '../services/api';
@@ -20,6 +20,8 @@ const NOT_PLANNABLE_REASON_KEY: Record<string, string> = {
   'within-tolerance': 'corrugatorPool.reasons.withinTolerance',
   'fully-allocated': 'corrugatorPool.reasons.fullyAllocated',
 };
+
+const POOL_COLUMN_COUNT = 14;
 
 /** Card 1 "Agrupación de pedidos habilitados" — pool grouped by board key (D-10). */
 const CorrugatorPool: React.FC = () => {
@@ -76,6 +78,27 @@ const CorrugatorPool: React.FC = () => {
     });
   };
 
+  const poolHead = (
+      <thead>
+        <tr className="border-b border-secondary-200 text-left text-xs text-secondary-500">
+          <th className="px-3 py-2" />
+          <th className="px-3 py-2">{t('corrugatorPool.columns.number')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.customer')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.product')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.sheetSize')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.rotation')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.boxes')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.sheetsPerBox')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.required')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.allocated')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.pending')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.deliveryDate')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.corrugators')}</th>
+          <th className="px-3 py-2">{t('corrugatorPool.columns.inPlans')}</th>
+        </tr>
+      </thead>
+  );
+
   const notPlannable = pool?.notPlannable ?? [];
 
   return (
@@ -94,8 +117,17 @@ const CorrugatorPool: React.FC = () => {
           </div>
         )}
 
-        {loading ? (
-          <TableSkeleton />
+        {loading && !pool ? (
+          <div className="rounded-lg border border-secondary-200 bg-white shadow-sm" data-testid="corrugator-pool-loading">
+            <div className="overflow-x-auto">
+              <table className="gd-table min-w-full">
+                {poolHead}
+                <tbody className="divide-y divide-secondary-100">
+                  <SkeletonRows columns={POOL_COLUMN_COUNT} rows={5} />
+                </tbody>
+              </table>
+            </div>
+          </div>
         ) : !pool || pool.groups.length === 0 ? (
           <div className="rounded-lg border border-secondary-200 bg-white p-12 text-center" data-testid="corrugator-pool-empty">
             <Layers className="mx-auto h-10 w-10 text-secondary-300" />
@@ -132,26 +164,11 @@ const CorrugatorPool: React.FC = () => {
 
                 <div className="overflow-x-auto">
                   <table className="gd-table min-w-full">
-                    <thead>
-                      <tr className="border-b border-secondary-200 text-left text-xs text-secondary-500">
-                        <th className="px-3 py-2" />
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.number')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.customer')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.product')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.sheetSize')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.rotation')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.boxes')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.sheetsPerBox')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.required')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.allocated')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.pending')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.deliveryDate')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.corrugators')}</th>
-                        <th className="px-3 py-2">{t('corrugatorPool.columns.inPlans')}</th>
-                      </tr>
-                    </thead>
+                    {poolHead}
                     <tbody className="divide-y divide-secondary-100">
-                      {group.orders.map((order) => (
+                      {loading ? (
+                        <SkeletonRows columns={POOL_COLUMN_COUNT} rows={group.orders.length} />
+                      ) : group.orders.map((order) => (
                         <tr key={order.productionOrder.uuid} data-testid={`pool-order-${order.productionOrder.uuid}`}>
                           <td className="whitespace-nowrap px-3 py-2">
                             <input

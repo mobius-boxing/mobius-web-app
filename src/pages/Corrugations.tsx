@@ -185,6 +185,7 @@ const Corrugations: React.FC = () => {
   const {
     filteredData: corrugations,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -227,7 +228,7 @@ const Corrugations: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && corrugations.length === 0 ? (
+            {!loading && corrugations.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('corrugations.empty.title')}</h3>
@@ -246,6 +247,7 @@ const Corrugations: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('corrugations.empty.title')}
                   columns={columns}
                   data={corrugations}
                   loading={loading}

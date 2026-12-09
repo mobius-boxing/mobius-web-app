@@ -197,6 +197,7 @@ const PaperSupplies: React.FC = () => {
   const {
     filteredData: paperSupplies,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -239,7 +240,7 @@ const PaperSupplies: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && paperSupplies.length === 0 ? (
+            {!loading && paperSupplies.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Package className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('paperSupplies.empty.title')}</h3>
@@ -258,6 +259,7 @@ const PaperSupplies: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('paperSupplies.empty.title')}
                   columns={columns}
                   data={paperSupplies}
                   loading={loading}

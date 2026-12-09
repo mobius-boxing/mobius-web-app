@@ -142,6 +142,7 @@ const FinishedGoods: React.FC = () => {
   const {
     filteredData: finishedGoods,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -181,7 +182,7 @@ const FinishedGoods: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && finishedGoods.length === 0 ? (
+            {!loading && finishedGoods.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Package className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('finishedGoods.empty.title')}</h3>
@@ -199,7 +200,7 @@ const FinishedGoods: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={finishedGoods} loading={loading} listId="finished-goods" />
+                <Table columns={columns} data={finishedGoods} loading={loading} listId="finished-goods" emptyMessage={t('finishedGoods.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

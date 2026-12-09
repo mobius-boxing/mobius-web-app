@@ -150,6 +150,7 @@ const Customers: React.FC = () => {
   const {
     filteredData: customers,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -231,7 +232,7 @@ const Customers: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && customers.length === 0 ? (
+            {!loading && customers.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <UserIcon className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('customers.empty.title')}</h3>
@@ -250,6 +251,7 @@ const Customers: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('customers.empty.title')}
                   columns={columns}
                   data={customers}
                   loading={loading}

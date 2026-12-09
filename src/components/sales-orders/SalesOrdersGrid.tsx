@@ -396,7 +396,7 @@ const SalesOrdersGrid: React.FC = () => {
             </h2>
           </div>
 
-          {!list.loading && rows.length === 0 ? (
+          {!list.loading && rows.length === 0 && !list.hasActiveQuery ? (
             <div className="py-12 text-center" data-testid="sales-orders-empty">
               <h3 className="text-sm font-medium text-secondary-900">
                 {t('salesOrders.empty.title')}
@@ -409,6 +409,7 @@ const SalesOrdersGrid: React.FC = () => {
             <>
               <div data-testid={list.loading ? 'sales-orders-loading' : undefined}>
                 <Table
+                 emptyMessage={t('salesOrders.empty.title')}
                   columns={columns}
                   data={rows}
                   loading={list.loading}

@@ -188,6 +188,7 @@ const PaperSheets: React.FC = () => {
   const {
     filteredData: paperSheets,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -230,7 +231,7 @@ const PaperSheets: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && paperSheets.length === 0 ? (
+            {!loading && paperSheets.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <FileText className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('paperSheets.empty.title')}</h3>
@@ -249,6 +250,7 @@ const PaperSheets: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('paperSheets.empty.title')}
                   columns={columns}
                   data={paperSheets}
                   loading={loading}

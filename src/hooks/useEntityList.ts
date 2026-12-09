@@ -58,6 +58,8 @@ export interface UseEntityListReturn<T> {
   filters: Record<string, unknown>;
   /** `enabled` (default true) AND every `required` filterDef has a value. */
   filtersReady: boolean;
+  /** Search has text or any filter holds a value (not undefined/null/''/[]): an empty result is a miss, not an empty list. */
+  hasActiveQuery: boolean;
   filterBarProps: FilterBarProps;
 
   fetch: (params?: FetchParams) => Promise<void>;
@@ -115,6 +117,12 @@ export function useEntityList<T extends object>(
     [filterDefs, filters]
   );
   const effectiveEnabled = enabled && filtersReady;
+
+  const hasActiveQuery =
+    search.trim() !== '' ||
+    Object.values(filters).some(
+      (v) => !(v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0))
+    );
 
   // A required filter going from set to unset (cleared, or a company switch
   // that wipes it) makes the previously typed search meaningless — it would
@@ -312,6 +320,7 @@ export function useEntityList<T extends object>(
     sortOrder,
     filters,
     filtersReady,
+    hasActiveQuery,
     filterBarProps,
     fetch,
     refresh,

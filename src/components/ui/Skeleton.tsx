@@ -24,6 +24,23 @@ export function Skeleton({
   );
 }
 
+/** Skeleton `<tr>`s for a `<tbody>`: the real thead stays on screen while rows reload. */
+export function SkeletonRows({ columns, rows }: { columns: number; rows: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }, (_, rowIndex) => (
+        <tr key={rowIndex} className="animate-pulse" data-testid="table-skeleton-row">
+          {Array.from({ length: columns }, (_, colIndex) => (
+            <td key={colIndex}>
+              <div className="gd-skel h-4 w-full" />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
+  );
+}
+
 export function TableSkeleton({ className, 'data-testid': testId }: Omit<SkeletonProps, 'lines'>) {
   return (
     <div className={cn('card', className)} data-testid={testId}>

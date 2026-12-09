@@ -135,6 +135,7 @@ const DeliveryZones: React.FC = () => {
   const {
     filteredData: zones,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -174,7 +175,7 @@ const DeliveryZones: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && zones.length === 0 ? (
+            {!loading && zones.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <MapPin className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('deliveryZones.empty.title')}</h3>
@@ -192,7 +193,7 @@ const DeliveryZones: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={zones} loading={loading} listId="delivery-zones" />
+                <Table columns={columns} data={zones} loading={loading} listId="delivery-zones" emptyMessage={t('deliveryZones.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

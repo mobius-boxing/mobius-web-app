@@ -5,7 +5,6 @@ import { ArrowLeft, Check } from 'lucide-react';
 import Layout from '../components/layout/Layout';
 import Table from '../components/ui/Table';
 import Pagination from '../components/ui/Pagination';
-import { TableSkeleton } from '../components/ui/Skeleton';
 import { SalesOrder, SalesOrderProductionOrder } from '../types';
 import { salesOrdersApi } from '../services/api';
 import { formatBusinessDate } from '../utils/dates';
@@ -202,9 +201,7 @@ const SalesOrderProductionOrders: React.FC = () => {
         ) : (
           <div className="rounded-lg border border-secondary-200 bg-white shadow-sm">
             <div className="p-6">
-              {loading ? (
-                <TableSkeleton data-testid="associated-orders-loading" />
-              ) : rows.length === 0 ? (
+              {!loading && rows.length === 0 ? (
                 <div className="py-12 text-center" data-testid="associated-orders-empty">
                   <p className="text-sm text-secondary-500">
                     {t('salesOrders.associatedOrders.empty')}
@@ -212,7 +209,7 @@ const SalesOrderProductionOrders: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <Table columns={columns} data={rows} listId="sales-order-production-orders" />
+                  <Table columns={columns} data={rows} loading={loading} listId="sales-order-production-orders" />
                   <Pagination
                     page={page}
                     totalPages={totalPages}

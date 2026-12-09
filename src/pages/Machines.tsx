@@ -141,6 +141,7 @@ const Machines: React.FC = () => {
   );
 
   const { filteredData: machines, loading,
+  hasActiveQuery,
     filterBarProps, refresh, paginationProps } =
     useEntityList<Machine>({ fetchFn: fetchMachines, searchFields: ['code', 'description'],
     filterDefs, });
@@ -168,7 +169,7 @@ const Machines: React.FC = () => {
 
         <div className="bg-white rounded-lg shadow-sm border border-secondary-200">
           <div className="p-6">
-            {!loading && machines.length === 0 ? (
+            {!loading && machines.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Factory className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('machines.empty.title')}</h3>
@@ -176,7 +177,7 @@ const Machines: React.FC = () => {
               </div>
             ) : (
               <>
-                <Table columns={columns} data={machines} loading={loading} listId="machines" />
+                <Table columns={columns} data={machines} loading={loading} listId="machines" emptyMessage={t('machines.empty.title')} />
                 <Pagination {...paginationProps} />
               </>
             )}

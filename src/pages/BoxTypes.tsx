@@ -116,6 +116,7 @@ const BoxTypes: React.FC = () => {
   const {
     data: items,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -205,7 +206,7 @@ const BoxTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && items.length === 0 ? (
+            {!loading && items.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Box className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('boxTypes.empty.title')}</h3>
@@ -224,6 +225,7 @@ const BoxTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('boxTypes.empty.title')}
                   columns={columns}
                   data={items}
                   loading={loading}

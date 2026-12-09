@@ -162,6 +162,7 @@ const ConsumableTypes: React.FC = () => {
   const {
     filteredData: consumableTypes,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -204,7 +205,7 @@ const ConsumableTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && consumableTypes.length === 0 ? (
+            {!loading && consumableTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Package className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('consumableTypes.empty.title')}</h3>
@@ -223,6 +224,7 @@ const ConsumableTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('consumableTypes.empty.title')}
                   columns={columns}
                   data={consumableTypes}
                   loading={loading}

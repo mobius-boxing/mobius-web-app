@@ -150,6 +150,7 @@ const StrappingTypes: React.FC = () => {
   const {
     filteredData: strappingTypes,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -192,7 +193,7 @@ const StrappingTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && strappingTypes.length === 0 ? (
+            {!loading && strappingTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('strappingTypes.empty.title')}</h3>
@@ -211,6 +212,7 @@ const StrappingTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('strappingTypes.empty.title')}
                   columns={columns}
                   data={strappingTypes}
                   loading={loading}

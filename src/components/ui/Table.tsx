@@ -7,7 +7,7 @@ import { useElementWidth } from '../../hooks/useElementWidth';
 import { useWheelHorizontalScroll } from '../../hooks/useWheelHorizontalScroll';
 import CardList from './CardList';
 import { ColumnChooserButton } from './ColumnChooser';
-import { TableSkeleton } from './Skeleton';
+import { SkeletonRows } from './Skeleton';
 
 export interface Column<T = any> {
   key: string;
@@ -59,6 +59,8 @@ export interface TableProps<T = any> {
 export const CARD_BREAKPOINT_PX = 768;
 /** `CardList`'s own two-column threshold, shared here since `Table` already measures the container (D-40). */
 const CARD_TWO_UP_PX = 640;
+const MAX_SKELETON_ROWS = 50;
+const EMPTY_SKELETON_ROWS = 5;
 
 function Table<T = any>({
   data,
@@ -72,6 +74,8 @@ function Table<T = any>({
   renderExpanded,
   listId,
 }: TableProps<T>) {
+  const skeletonRows =
+    data.length === 0 ? EMPTY_SKELETON_ROWS : Math.min(data.length, MAX_SKELETON_ROWS);
   const prefs = useColumnPreferences(listId, columns);
   const effectiveColumns = prefs.columns;
   const pinnedKeys = new Set(effectiveColumns.filter((c) => c.pinned).map((c) => c.key));
@@ -85,8 +89,8 @@ function Table<T = any>({
   const width = useElementWidth(wrapperRef);
   const showCards = listId !== undefined && width !== null && width < CARD_BREAKPOINT_PX;
 
-  // A callback ref, not useRef: the scroller unmounts while loading and in card
-  // mode, and the wheel listener has to re-attach each time it comes back.
+  // A callback ref, not useRef: the scroller unmounts in card mode, and the
+  // wheel listener has to re-attach each time it comes back.
   const scrollerRef = useWheelHorizontalScroll<HTMLDivElement>();
 
   const handleSort = (column: Column<T>) => {
@@ -105,10 +109,7 @@ function Table<T = any>({
   // changes identity, so the effect never reruns).
   return (
     <div ref={wrapperRef} className={className}>
-      {loading ? (
-        <TableSkeleton />
-      ) : (
-        <>
+      <>
           {prefs.enabled && (
             <div className="gd-table-tools">
               <ColumnChooserButton prefs={prefs} />
@@ -120,6 +121,8 @@ function Table<T = any>({
               data={data}
               columns={effectiveColumns}
               emptyMessage={emptyMessage}
+              loading={loading}
+              skeletonCount={skeletonRows}
               sortBy={sortBy}
               sortOrder={sortOrder}
               onSort={onSort}
@@ -177,7 +180,9 @@ function Table<T = any>({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-secondary-100">
-                  {data.length === 0 ? (
+                  {loading ? (
+                    <SkeletonRows columns={effectiveColumns.length} rows={skeletonRows} />
+                  ) : data.length === 0 ? (
                     <tr>
                       <td
                         colSpan={effectiveColumns.length}
@@ -224,8 +229,7 @@ function Table<T = any>({
               </table>
             </div>
           )}
-        </>
-      )}
+      </>
     </div>
   );
 }

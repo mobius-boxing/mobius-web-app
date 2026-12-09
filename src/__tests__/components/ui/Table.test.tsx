@@ -392,7 +392,7 @@ describe('Table card view — container width', () => {
   it('measures width while still loading, so cards appear as soon as data arrives (every list mounts with loading=true)', () => {
     mockContainerWidth(390);
     const { rerender } = render(<Table columns={columns} data={[]} listId="widgets" loading />);
-    expect(document.querySelector('ul.gd-cards')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('card-skeleton').length).toBeGreaterThan(0);
     expect(document.querySelector('table')).not.toBeInTheDocument();
 
     rerender(<Table columns={columns} data={data} listId="widgets" loading={false} />);

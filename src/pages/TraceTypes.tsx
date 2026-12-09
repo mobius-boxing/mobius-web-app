@@ -150,6 +150,7 @@ const TraceTypes: React.FC = () => {
   const {
     filteredData: traceTypes,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -192,7 +193,7 @@ const TraceTypes: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && traceTypes.length === 0 ? (
+            {!loading && traceTypes.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <Layers className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('traceTypes.empty.title')}</h3>
@@ -211,6 +212,7 @@ const TraceTypes: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('traceTypes.empty.title')}
                   columns={columns}
                   data={traceTypes}
                   loading={loading}

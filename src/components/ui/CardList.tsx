@@ -15,7 +15,13 @@ export interface CardListProps<T = any> {
   renderExpanded?: (row: T, index: number) => ReactNode;
   /** Two-column grid at >= 640px of container width. Computed once by `Table` (D-40) rather than a second observer here. */
   twoUp?: boolean;
+  /** Cards become skeleton cards; the sort control stays. */
+  loading?: boolean;
+  /** Rows the skeleton stands in for (capped at 6 cards). */
+  skeletonCount?: number;
 }
+
+const MAX_SKELETON_CARDS = 6;
 
 const regionOf = <T,>(column: Column<T>): 'title' | 'field' | 'actions' => column.card ?? 'field';
 
@@ -28,6 +34,8 @@ function CardList<T = any>({
   onSort,
   renderExpanded,
   twoUp = false,
+  loading = false,
+  skeletonCount = 5,
 }: CardListProps<T>) {
   const { t } = useTranslation();
   const sortSelectId = useId();
@@ -59,7 +67,7 @@ function CardList<T = any>({
     return column.render ? column.render(value, row) : value;
   };
 
-  if (data.length === 0) {
+  if (!loading && data.length === 0) {
     return <p className="px-6 py-14 text-center text-sm text-secondary-500">{emptyMessage}</p>;
   }
 
@@ -96,7 +104,15 @@ function CardList<T = any>({
       )}
 
       <ul className={cn('gd-cards', twoUp && 'gd-cards-2up')}>
-        {data.map((row, rowIndex) => {
+        {loading
+          ? Array.from({ length: Math.min(skeletonCount, MAX_SKELETON_CARDS) }, (_, index) => (
+              <li key={index} className="gd-card animate-pulse" data-testid="card-skeleton">
+                <div className="gd-skel h-4 w-2/3" />
+                <div className="gd-skel mt-3 h-4 w-full" />
+                <div className="gd-skel mt-2 h-4 w-full" />
+              </li>
+            ))
+          : data.map((row, rowIndex) => {
           const expanded = renderExpanded?.(row, rowIndex);
 
           return (

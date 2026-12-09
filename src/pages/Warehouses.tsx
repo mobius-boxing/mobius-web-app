@@ -177,6 +177,7 @@ const Warehouses: React.FC = () => {
   const {
     filteredData: warehouses,
     loading,
+    hasActiveQuery,
     search,
     filterBarProps,
     refresh,
@@ -219,7 +220,7 @@ const Warehouses: React.FC = () => {
               </h2>
             </div>
 
-            {!loading && warehouses.length === 0 ? (
+            {!loading && warehouses.length === 0 && !hasActiveQuery ? (
               <div className="text-center py-12">
                 <WarehouseIcon className="mx-auto h-12 w-12 text-secondary-400" />
                 <h3 className="mt-2 text-sm font-medium text-secondary-900">{t('warehouses.empty.title')}</h3>
@@ -238,6 +239,7 @@ const Warehouses: React.FC = () => {
             ) : (
               <>
                 <Table
+                 emptyMessage={t('warehouses.empty.title')}
                   columns={columns}
                   data={warehouses}
                   loading={loading}
