@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, AlertTriangle, Check, Undo2 } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Check, Copy, Undo2 } from 'lucide-react';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { Skeleton } from '../components/ui/Skeleton';
+import Modal from '../components/ui/Modal';
+import ProductApprovalPrompt from '../components/production-orders/ProductApprovalPrompt';
 import { EntityAutocomplete, FilterOption } from '../components/ui/filters';
 import DeliveriesEditor, {
   DeliveryDraft,
@@ -83,23 +85,28 @@ const QuotationForm: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { uuid } = useParams<{ uuid: string }>();
+  const [searchParams] = useSearchParams();
+  const duplicateFrom = uuid ? null : searchParams.get('from');
   const isEdit = Boolean(uuid);
   const { effectiveCompanyId } = useEffectiveCompany();
   const { has } = usePermissions();
   const canApprove = has('quotations.approve');
   const canGenerate = has('orders.edit');
+  const canApproveProduct = has('products.approve.technical');
+  const canDuplicate = has('quotations.edit');
 
   const [quotation, setQuotation] = useState<Quotation | null>(null);
   const [customerOption, setCustomerOption] = useState<FilterOption>();
   const [products, setProducts] = useState<Product[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(isEdit);
+  const [loading, setLoading] = useState(isEdit || Boolean(duplicateFrom));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [generateResult, setGenerateResult] = useState<QuotationGenerateResult | null>(null);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [askProductApproval, setAskProductApproval] = useState(false);
   const [deliveries, setDeliveries] = useState<DeliveryDraft[]>([]);
   const [deliveriesDirty, setDeliveriesDirty] = useState(false);
   const [locations, setLocations] = useState<DeliveryLocationOption[]>([]);
@@ -181,6 +188,47 @@ const QuotationForm: React.FC = () => {
       cancelled = true;
     };
   }, [customerUuid, companyParams]);
+
+  useEffect(() => {
+    if (uuid) return;
+    setQuotation(null);
+    setCustomerOption(undefined);
+    setProducts([]);
+    setDeliveries([]);
+    setDeliveriesDirty(false);
+    setError(null);
+    setNotice(null);
+    setGenerateResult(null);
+    setGenerateError(null);
+    reset(EMPTY_VALUES);
+    if (!duplicateFrom) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const loadSource = async () => {
+      setLoading(true);
+      try {
+        const source = await quotationsApi.getQuotation(duplicateFrom);
+        if (cancelled) return;
+        await loadProducts(source.customer.uuid);
+        if (cancelled) return;
+        setCustomerOption({ value: source.customer.uuid, label: source.customer.name });
+        reset({ ...toValues(source), status: 'draft' });
+        setDeliveries(toDeliveryDrafts(source.deliveries));
+        setDeliveriesDirty(false);
+      } catch (err: any) {
+        logger.error('Error loading quotation to duplicate:', err);
+        if (!cancelled) setError(err?.response?.data?.message || t('quotations.duplicateLoadFailed'));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadSource();
+    return () => {
+      cancelled = true;
+    };
+  }, [uuid, duplicateFrom, loadProducts, reset, t]);
 
   useEffect(() => {
     if (!uuid) return;
@@ -290,6 +338,10 @@ const QuotationForm: React.FC = () => {
   /** First call creates the pedido; once it is approved, the same call creates the production orders (D-27, D-57). */
   const generateOrder = async () => {
     if (!quotation) return;
+    if (quotation.product.approved === false && canApproveProduct) {
+      setAskProductApproval(true);
+      return;
+    }
     setGenerating(true);
     setGenerateError(null);
     try {
@@ -301,6 +353,17 @@ const QuotationForm: React.FC = () => {
       setGenerateError(err?.response?.data?.message || t('quotations.generateFailed'));
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const onProductApproved = async () => {
+    setAskProductApproval(false);
+    if (!quotation) return;
+    try {
+      setQuotation(await quotationsApi.getQuotation(quotation.uuid));
+    } catch (err: any) {
+      logger.error('Error reloading quotation after product approval:', err);
+      setQuotation({ ...quotation, product: { ...quotation.product, approved: true } });
     }
   };
 
@@ -326,11 +389,23 @@ const QuotationForm: React.FC = () => {
             </h1>
             {quotation && <QuotationStatusChip status={quotation.status} />}
           </div>
+          <div className="flex items-center gap-2">
+          {isEdit && quotation && canDuplicate && (
+            <Button
+              variant="outline"
+              onClick={() => navigate(`/quotations/new?from=${quotation.uuid}`)}
+              data-testid="duplicate-quotation-btn"
+            >
+              <Copy className="mr-1 h-4 w-4" />
+              {t('quotations.duplicate')}
+            </Button>
+          )}
           {!quotation?.ordered && (
             <Button type="submit" loading={saving} disabled={saving || loading} data-testid="save-quotation-btn">
               {t('common.save')}
             </Button>
           )}
+          </div>
         </div>
 
         <ErrorMessage message={error} />
@@ -578,6 +653,21 @@ const QuotationForm: React.FC = () => {
           </>
         )}
       </form>
+
+      <Modal
+        isOpen={askProductApproval && Boolean(quotation)}
+        onClose={() => setAskProductApproval(false)}
+        title={t('productApprovalPrompt.title')}
+      >
+        {quotation && (
+          <ProductApprovalPrompt
+            productUuid={quotation.product.uuid}
+            productCode={quotation.product.code}
+            onApproved={onProductApproved}
+            onCancel={() => setAskProductApproval(false)}
+          />
+        )}
+      </Modal>
     </Layout>
   );
 };

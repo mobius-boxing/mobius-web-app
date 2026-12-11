@@ -2185,6 +2185,7 @@ export interface GenerationEligibility {
   defaultRow: { quantity: number; deliveryDate: string | null };
   /** One row per delivery when the pedido has them (and `oneOrderPerSalesOrder` is off); else `[defaultRow]`. */
   defaultRows?: Array<{ quantity: number; deliveryDate: string | null }>;
+  product: { uuid: string; code: string; approved: boolean } | null;
 }
 
 export interface ProductionOrder {
@@ -2262,7 +2263,7 @@ export interface Quotation {
   uuid: string;
   number: number;
   customer: { uuid: string; name: string };
-  product: { uuid: string; code: string; description?: string | null };
+  product: { uuid: string; code: string; description?: string | null; approved: boolean };
   quantity: number;
   price: number;
   priceTotal: number;

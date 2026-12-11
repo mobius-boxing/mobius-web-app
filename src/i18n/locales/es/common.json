@@ -4547,7 +4547,16 @@
       "percentage": "Un porcentaje no puede superar 100"
     }
   },
+  "productApprovalPrompt": {
+    "title": "Producto sin aprobar",
+    "message": "El producto seleccionado no está aprobado. ¿Desea aprobarlo ahora?",
+    "yes": "Sí",
+    "no": "No",
+    "failed": "No se pudo aprobar el producto"
+  },
   "quotations": {
+    "duplicate": "Duplicar",
+    "duplicateLoadFailed": "No se pudo cargar la cotización a duplicar",
     "title": "Cotizaciones",
     "subtitle": "Cotizaciones a clientes; al aprobarlas se genera el pedido",
     "add": "Nueva cotización",

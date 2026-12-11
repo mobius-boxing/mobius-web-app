@@ -6,6 +6,8 @@ import Button from '../ui/Button';
 import ActionButton from '../ui/ActionButton';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import ConfirmModal from '../ui/ConfirmModal';
+import ProductApprovalPrompt from './ProductApprovalPrompt';
+import { useAuthUser } from '../../contexts/AuthContext';
 import { GenerationEligibility, ProductionOrder, PromisedQuantityRow } from '../../types';
 import { productionOrdersApi } from '../../services/api';
 import { logger } from '../../utils/logger';
@@ -62,6 +64,11 @@ const GenerateOrdersDialog: React.FC<Props> = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmVoided, setConfirmVoided] = useState(false);
+  const [askApproval, setAskApproval] = useState(false);
+  const user = useAuthUser();
+  // useAuthUser never throws outside an AuthProvider, unlike usePermissions.
+  const canApproveProduct =
+    user?.role === 'superAdmin' || Boolean(user?.permissions?.includes('products.approve.technical'));
 
   const pedidoQuantity = eligibility?.defaultRow.quantity ?? 0;
   const locked = eligibility?.oneOrderPerSalesOrder === true;
@@ -77,6 +84,7 @@ const GenerateOrdersDialog: React.FC<Props> = ({
     setSelected(0);
     setError(null);
     setConfirmVoided(false);
+    setAskApproval(false);
 
     let cancelled = false;
     const load = async () => {
@@ -172,6 +180,10 @@ const GenerateOrdersDialog: React.FC<Props> = ({
   };
 
   const handleAccept = () => {
+    if (eligibility?.product?.approved === false && canApproveProduct) {
+      setAskApproval(true);
+      return;
+    }
     // A voided pedido is a confirm, never a blocker (PedidoDeParteForm.cs:180).
     if (eligibility?.requiresForce) {
       setConfirmVoided(true);
@@ -190,6 +202,17 @@ const GenerateOrdersDialog: React.FC<Props> = ({
         title={t('productionOrders.generate.title')}
         size="lg"
       >
+        {askApproval && eligibility?.product ? (
+          <ProductApprovalPrompt
+            productUuid={eligibility.product.uuid}
+            productCode={eligibility.product.code}
+            onApproved={() => {
+              setEligibility({ ...eligibility, product: { ...eligibility.product!, approved: true } });
+              setAskApproval(false);
+            }}
+            onCancel={() => setAskApproval(false)}
+          />
+        ) : (
         <div className="space-y-4" data-testid="generate-orders-dialog">
           <ErrorMessage message={error} />
 
@@ -342,6 +365,7 @@ const GenerateOrdersDialog: React.FC<Props> = ({
             </Button>
           </div>
         </div>
+        )}
       </Modal>
 
       <ConfirmModal

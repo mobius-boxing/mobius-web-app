@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Edit, Plus, Trash2, Undo2 } from 'lucide-react';
+import { Check, Copy, Edit, Plus, Trash2, Undo2 } from 'lucide-react';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import ActionButton from '../components/ui/ActionButton';
@@ -54,6 +54,7 @@ const Quotations: React.FC = () => {
 
   const canApprove = has('quotations.approve');
   const canDelete = has('quotations.delete');
+  const canEdit = has('quotations.edit');
 
   const fetchQuotations = useCallback(
     (params: Record<string, unknown>) =>
@@ -186,6 +187,15 @@ const Quotations: React.FC = () => {
           <ActionButton label={t('quotations.edit')} onClick={() => navigate(`/quotations/${q.uuid}`)}>
             <Edit className="h-4 w-4" />
           </ActionButton>
+          {canEdit && (
+            <ActionButton
+              label={t('quotations.duplicate')}
+              onClick={() => navigate(`/quotations/new?from=${q.uuid}`)}
+              data-testid={`quotation-duplicate-${q.uuid}`}
+            >
+              <Copy className="h-4 w-4" />
+            </ActionButton>
+          )}
           {canApprove && !q.ordered && (
             <ActionButton
               label={q.approved ? t('quotations.unapprove') : t('quotations.approve')}

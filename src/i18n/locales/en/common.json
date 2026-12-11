@@ -4547,7 +4547,16 @@
       "percentage": "A percentage cannot exceed 100"
     }
   },
+  "productApprovalPrompt": {
+    "title": "Product not approved",
+    "message": "The selected product is not approved. Do you want to approve it now?",
+    "yes": "Yes",
+    "no": "No",
+    "failed": "Could not approve the product"
+  },
   "quotations": {
+    "duplicate": "Duplicate",
+    "duplicateLoadFailed": "Could not load the quotation to duplicate",
     "title": "Quotations",
     "subtitle": "Customer quotations; approving one lets you generate the order",
     "add": "New quotation",
