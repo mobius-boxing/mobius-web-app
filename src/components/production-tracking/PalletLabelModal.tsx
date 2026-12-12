@@ -7,14 +7,14 @@ import Input from '../ui/Input';
 import { Skeleton } from '../ui/Skeleton';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import { EntityAutocomplete, FilterOption } from '../ui/filters';
-import PalletLabel, { palletLabelCss, PalletLabelFields, PalletLabelProps } from './PalletLabel';
+import PalletLabel, { LABEL_HEIGHT_MM, LABEL_WIDTH_MM, palletLabelCss, PalletLabelFields, PalletLabelProps } from './PalletLabel';
 import { usePalletLabelPrint } from './usePalletLabelPrint';
-import { palletizationsApi, productionOrdersApi } from '../../services/api';
-import { useAuthUser } from '../../contexts/AuthContext';
+import { palletizationsApi, productionOrdersApi, productsApi } from '../../services/api';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { Palletization, PalletLabelData } from '../../types';
 import { logger } from '../../utils/logger';
-import { trackingErrorMessage, userDisplayName } from './trackingFormat';
+import { trackingErrorMessage } from './trackingFormat';
 
 interface Props {
   isOpen: boolean;
@@ -24,6 +24,7 @@ interface Props {
 
 const EMPTY_FIELDS: PalletLabelFields = {
   boxesPerPackage: '',
+  packagesPerPallet: '',
   packagesPerLevel: '',
   levelsPerPallet: '',
   boxesPerPallet: '',
@@ -44,9 +45,29 @@ const wholeAtLeastOne = (value: string): number => {
   return Number.isFinite(n) && n >= 1 ? n : 1;
 };
 
-// CSS fixes 1mm at 96/25.4 px, so the real label block (216mm × 260mm) has a known pixel size.
-const LABEL_WIDTH_PX = (216 * 96) / 25.4;
-const LABEL_HEIGHT_PX = (260 * 96) / 25.4;
+// CSS fixes 1mm at 96/25.4 px, so the real label block has a known pixel size.
+const LABEL_WIDTH_PX = (LABEL_WIDTH_MM * 96) / 25.4;
+const LABEL_HEIGHT_PX = (LABEL_HEIGHT_MM * 96) / 25.4;
+
+type ProductPalletizing = PalletLabelData['product']['palletizing'];
+const hasProductPalletizing = (p: ProductPalletizing): boolean => Object.values(p).some((value) => value !== null);
+const boxesPerPalletOf = (boxesPerPackage: string, packagesPerPallet: string): string => {
+  const [perPackage, perPallet] = [positive(boxesPerPackage), positive(packagesPerPallet)];
+  return perPackage && perPallet ? String(perPackage * perPallet) : '';
+};
+const nullableInt = (value: string): number | null => (value.trim() === '' ? null : Number(value));
+
+/** The four palletizing numbers a palletization defines; paq/pallet is its paq/nivel × niveles + adicionales. */
+const factorsOfPalletization = (p: { boxesPerPackage: number; packagesPerLevel: number; levelsPerPallet: number; additionalPackages: number }) => {
+  const packagesPerPallet = p.packagesPerLevel * p.levelsPerPallet + p.additionalPackages;
+  const factors = {
+    boxesPerPackage: p.boxesPerPackage ? str(p.boxesPerPackage) : '',
+    packagesPerPallet: packagesPerPallet > 0 ? str(packagesPerPallet) : '',
+    packagesPerLevel: p.packagesPerLevel ? str(p.packagesPerLevel) : '',
+    levelsPerPallet: p.levelsPerPallet ? str(p.levelsPerPallet) : '',
+  };
+  return { ...factors, boxesPerPallet: boxesPerPalletOf(factors.boxesPerPackage, factors.packagesPerPallet) };
+};
 
 const palletizationLabel = (p: Palletization): string => (p.code ? `${p.name} (${p.code})` : p.name);
 const palletizationHint = (p: Palletization | undefined): string | null =>
@@ -63,7 +84,7 @@ const LabelPreview: React.FC<{ label: PalletLabelProps }> = ({ label }) => {
         className="overflow-hidden rounded border border-secondary-300 shadow-sm"
         style={{ width: LABEL_WIDTH_PX * scale, height: LABEL_HEIGHT_PX * scale }}
       >
-        <div style={{ width: '216mm', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+        <div style={{ width: `${LABEL_WIDTH_MM}mm`, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           <PalletLabel {...label} />
         </div>
       </div>
@@ -73,15 +94,17 @@ const LabelPreview: React.FC<{ label: PalletLabelProps }> = ({ label }) => {
 
 /**
  * Marbete: one label per pallet, N = ceil(total / cajas por pallet), the last pallet carries the
- * remainder, `copies` pages per pallet, printable by range (I-14). The edited fields are print-only.
+ * remainder, `copies` pages per pallet, printable by range (I-14). The edited fields are print-only unless "Guardar en el producto" is ticked.
  */
 const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
   const { t } = useTranslation();
-  const user = useAuthUser();
+  const { has } = usePermissions();
+  const canEditProduct = has('products.edit');
   const print = usePalletLabelPrint();
   const [data, setData] = useState<PalletLabelData | null>(null);
   const [fields, setFields] = useState<PalletLabelFields>(EMPTY_FIELDS);
-  const [additionalPackages, setAdditionalPackages] = useState(0);
+  const [saveToProduct, setSaveToProduct] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [from, setFrom] = useState('1');
   const [to, setTo] = useState('1');
   // Once the user types a range it is kept (clamped to 1..N); until then it follows N.
@@ -123,14 +146,28 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
             .catch((err) => logger.error('Error loading the palletization hint:', err));
         }
         const total = d.finishedQuantity ?? d.orderedQuantity;
-        const perPallet = p && p.boxesPerPallet > 0 ? p.boxesPerPallet : 0;
+        const stored = d.product.palletizing;
+        const productHasData = hasProductPalletizing(stored);
+        const factors = productHasData
+          ? {
+              boxesPerPackage: str(stored.boxesPerPackage),
+              packagesPerPallet: str(stored.packagesPerPallet),
+              packagesPerLevel: str(stored.packagesPerLevel),
+              levelsPerPallet: str(stored.levelsPerPallet),
+              boxesPerPallet: boxesPerPalletOf(str(stored.boxesPerPackage), str(stored.packagesPerPallet)),
+            }
+          : p
+            ? factorsOfPalletization(p)
+            : { ...EMPTY_FIELDS };
+        const perPallet = positive(factors.boxesPerPallet);
         setData(d);
-        setAdditionalPackages(p?.additionalPackages ?? 0);
+        setSaveToProduct(!productHasData);
         setFields({
-          boxesPerPackage: p?.boxesPerPackage ? str(p.boxesPerPackage) : '',
-          packagesPerLevel: p?.packagesPerLevel ? str(p.packagesPerLevel) : '',
-          levelsPerPallet: p?.levelsPerPallet ? str(p.levelsPerPallet) : '',
-          boxesPerPallet: perPallet ? str(perPallet) : '',
+          boxesPerPackage: factors.boxesPerPackage,
+          packagesPerPallet: factors.packagesPerPallet,
+          packagesPerLevel: factors.packagesPerLevel,
+          levelsPerPallet: factors.levelsPerPallet,
+          boxesPerPallet: factors.boxesPerPallet,
           totalQuantity: str(total),
           notes: d.labelText ?? '',
         });
@@ -165,16 +202,15 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
 
   const labelFor = (pallet: number): PalletLabelProps | null =>
     data
-      ? { data, fields, pallet, palletCount, quantity: quantityOf(pallet), printedAt: new Date().toISOString(), userName: userDisplayName(user) }
+      ? { data, fields, pallet, palletCount, quantity: quantityOf(pallet) }
       : null;
 
-  /** Editing a palletization factor recomputes cajas por pallet; editing cajas por pallet directly overrides it. */
+  /** Editing cajas por paquete or paquetes por pallet recomputes cajas por pallet; editing cajas por pallet directly overrides it. */
   const setField = (key: keyof PalletLabelFields, value: string) => {
     setFields((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === 'boxesPerPackage' || key === 'packagesPerLevel' || key === 'levelsPerPallet') {
-        const [bpp, ppl, lpp] = [positive(next.boxesPerPackage), positive(next.packagesPerLevel), positive(next.levelsPerPallet)];
-        if (bpp && ppl && lpp) next.boxesPerPallet = String(bpp * (ppl * lpp + additionalPackages));
+      if (key === 'boxesPerPackage' || key === 'packagesPerPallet') {
+        next.boxesPerPallet = boxesPerPalletOf(next.boxesPerPackage, next.packagesPerPallet);
       }
       return next;
     });
@@ -185,25 +221,35 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
     setPalletization(option);
     const p = option ? knownPalletizations[option.value] : undefined;
     if (!p) return;
-    const perPallet = p.boxesPerPackage * (p.packagesPerLevel * p.levelsPerPallet + p.additionalPackages);
-    setAdditionalPackages(p.additionalPackages);
-    setFields((prev) => ({
-      ...prev,
-      boxesPerPackage: p.boxesPerPackage ? str(p.boxesPerPackage) : '',
-      packagesPerLevel: p.packagesPerLevel ? str(p.packagesPerLevel) : '',
-      levelsPerPallet: p.levelsPerPallet ? str(p.levelsPerPallet) : '',
-      boxesPerPallet: perPallet > 0 ? str(perPallet) : '',
-    }));
+    setFields((prev) => ({ ...prev, ...factorsOfPalletization(p) }));
   };
 
   const hint = palletization ? palletizationHint(knownPalletizations[palletization.value]) : null;
 
-  const onPrint = () => {
+  const onPrint = async () => {
     const labels: PalletLabelProps[] = [];
     for (let pallet = rangeFrom; pallet <= rangeTo; pallet += 1) {
       const label = labelFor(pallet);
       if (!label) return;
       for (let copy = 0; copy < copyCount; copy += 1) labels.push(label);
+    }
+    if (saveToProduct && canEditProduct && data) {
+      setSaving(true);
+      setError(null);
+      try {
+        await productsApi.updateProduct(data.product.uuid, {
+          boxesPerPackage: nullableInt(fields.boxesPerPackage),
+          packagesPerPallet: nullableInt(fields.packagesPerPallet),
+          packagesPerLevel: nullableInt(fields.packagesPerLevel),
+          levelsPerPallet: nullableInt(fields.levelsPerPallet),
+        });
+      } catch (err) {
+        logger.error('Error saving the palletizing to the product:', err);
+        setError(t('productionTracking.label.saveFailed'));
+        return;
+      } finally {
+        setSaving(false);
+      }
     }
     print(labels);
   };
@@ -211,7 +257,7 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
   const preview = palletCount > 0 ? labelFor(rangeFrom) : null;
 
   const numberInput = (key: keyof PalletLabelFields, label: string) => (
-    <Input type="number" min={0} label={label} value={fields[key]} onChange={(e) => setField(key, e.target.value)} name={key} data-testid={`label-field-${key}`} />
+    <Input type="number" min={0} step={1} label={label} value={fields[key]} onChange={(e) => setField(key, e.target.value)} name={key} data-testid={`label-field-${key}`} />
   );
 
   return (
@@ -242,11 +288,24 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {numberInput('boxesPerPackage', t('productionTracking.label.boxesPerPackage'))}
+                {numberInput('packagesPerPallet', t('productionTracking.label.packagesPerPallet'))}
                 {numberInput('packagesPerLevel', t('productionTracking.label.packagesPerLevel'))}
                 {numberInput('levelsPerPallet', t('productionTracking.label.levelsPerPallet'))}
                 {numberInput('boxesPerPallet', t('productionTracking.label.boxesPerPallet'))}
                 {numberInput('totalQuantity', t('productionTracking.label.totalQuantity'))}
               </div>
+              {canEditProduct && (
+                <label className="flex items-center gap-2 text-sm text-secondary-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-secondary-300"
+                    checked={saveToProduct}
+                    onChange={(e) => setSaveToProduct(e.target.checked)}
+                    data-testid="label-save-to-product"
+                  />
+                  {t('productionTracking.label.saveToProduct')}
+                </label>
+              )}
               <div>
                 <label className="gd-label">{t('productionTracking.label.notes')}</label>
                 <textarea
@@ -337,7 +396,7 @@ const PalletLabelModal: React.FC<Props> = ({ isOpen, order, onClose }) => {
           <Button variant="outline" onClick={onClose}>
             {t('common.close')}
           </Button>
-          <Button onClick={onPrint} disabled={!data || palletCount === 0 || tooManyPages} data-testid="label-print">
+          <Button onClick={onPrint} disabled={!data || palletCount === 0 || tooManyPages || saving} data-testid="label-print">
             <Printer className="mr-1 h-4 w-4" />
             {t('productionTracking.label.print')}
           </Button>

@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import PalletLabel, { palletLabelCss, PalletLabelProps } from './PalletLabel';
+import PalletLabel, { loadLabelFonts, palletLabelCss, PalletLabelProps } from './PalletLabel';
 
 /* Same approach as useReelLabelPrint: zero page margin so the browser prints no header/footer,
-   one .pallet-label (shorter than a Letter sheet, clipped) per page. */
+   one A4 .pallet-label per page. */
 const printCss = `
-@page { size: auto; margin: 0; }
+@page { size: A4 portrait; margin: 0; }
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; background: #fff !important; }
   body::before, body::after { display: none !important; }
@@ -20,8 +20,11 @@ const printCss = `
 
 /** One page per label: the caller expands pallets × copies. */
 export const usePalletLabelPrint = () =>
-  useCallback((labels: PalletLabelProps[]) => {
+  useCallback(async (labels: PalletLabelProps[]) => {
     if (!labels.length) return;
+    // The label measures its text with the real glyphs, so the fonts must be in before it renders; the portal is
+    // display:none on screen, which means nothing else would ever ask the browser to fetch them.
+    await loadLabelFonts();
     const portal = document.createElement('div');
     portal.id = 'pallet-label-print-portal';
     const style = document.createElement('style');

@@ -614,6 +614,10 @@ export interface Product {
   inks?: string | null;
   labelsPerPallet?: number | null;
   labelText?: string | null;
+  boxesPerPackage?: number | null;
+  packagesPerPallet?: number | null;
+  packagesPerLevel?: number | null;
+  levelsPerPallet?: number | null;
   printCode: boolean;
   printDate: boolean;
   printRecyclable: boolean;
@@ -724,6 +728,11 @@ export interface CreateProductForm {
   inks?: string;
   labelsPerPallet?: number;
   labelText?: string;
+  /** Integer >= 1, or null to clear (model.md §API contracts 2). */
+  boxesPerPackage?: number | null;
+  packagesPerPallet?: number | null;
+  packagesPerLevel?: number | null;
+  levelsPerPallet?: number | null;
   printCode?: boolean;
   printDate?: boolean;
   printRecyclable?: boolean;
@@ -2545,7 +2554,17 @@ export interface PalletLabelData {
   salesOrder: { number: string; purchaseOrder: string | null } | null;
   orderedQuantity: number;
   finishedQuantity: number | null;
-  product: { code: string; description: string | null };
+  product: {
+    uuid: string;
+    code: string;
+    description: string | null;
+    palletizing: {
+      boxesPerPackage: number | null;
+      packagesPerPallet: number | null;
+      packagesPerLevel: number | null;
+      levelsPerPallet: number | null;
+    };
+  };
   route: { number: number; name: string; status: TrackingStepStatus }[];
   palletization: {
     uuid: string;

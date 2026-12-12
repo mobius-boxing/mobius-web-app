@@ -36,6 +36,10 @@ const TEXT_MAX = 10000;
 /** `double precision`: no scale, no `decimals` (L-010). */
 const measure = (t: Translate, label: string) => nonNegativeNumber(t, label);
 
+/** Empty becomes null, not undefined: the PUT drops undefined keys, so only null can clear a stored value. */
+const clearablePositiveInt = (t: Translate, label: string) =>
+  positiveInt(t, label, { min: 1 }).transform((value) => value ?? null);
+
 export const productSchema = (t: Translate) =>
   z.object({
     code: code(t, CODE_MAX, t('products.code')),
@@ -79,6 +83,10 @@ export const productSchema = (t: Translate) =>
     boxSurface: measure(t, t('products.fields.boxSurface')),
 
     labelsPerPallet: positiveInt(t, t('products.fields.labelsPerPallet')),
+    boxesPerPackage: clearablePositiveInt(t, t('products.fields.boxesPerPackage')),
+    packagesPerPallet: clearablePositiveInt(t, t('products.fields.packagesPerPallet')),
+    packagesPerLevel: clearablePositiveInt(t, t('products.fields.packagesPerLevel')),
+    levelsPerPallet: clearablePositiveInt(t, t('products.fields.levelsPerPallet')),
     labelText: optionalText(t, t('products.fields.labelText'), TEXT_MAX),
     printCode: boolean(),
     printDate: boolean(),

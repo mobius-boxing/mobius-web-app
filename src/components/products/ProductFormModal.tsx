@@ -181,6 +181,10 @@ const FIELD_TAB: Partial<Record<keyof CreateProductForm, TabKey>> = {
   traceTypeUuid: 'palletizing',
   preferredWidth: 'palletizing',
   labelsPerPallet: 'palletizing',
+  boxesPerPackage: 'palletizing',
+  packagesPerPallet: 'palletizing',
+  packagesPerLevel: 'palletizing',
+  levelsPerPallet: 'palletizing',
   labelText: 'palletizing',
   printCode: 'palletizing',
   printDate: 'palletizing',
@@ -269,6 +273,10 @@ const productToForm = (p: Product): Partial<CreateProductForm> => ({
   printSides: p.printSides ?? undefined,
   inks: p.inks ?? undefined,
   labelsPerPallet: p.labelsPerPallet ?? undefined,
+  boxesPerPackage: p.boxesPerPackage ?? undefined,
+  packagesPerPallet: p.packagesPerPallet ?? undefined,
+  packagesPerLevel: p.packagesPerLevel ?? undefined,
+  levelsPerPallet: p.levelsPerPallet ?? undefined,
   labelText: p.labelText ?? undefined,
   printCode: p.printCode ?? false,
   printDate: p.printDate ?? false,
@@ -692,7 +700,7 @@ const ProductFormModal: React.FC<Props> = ({ mode, isOpen, onClose, onSuccess, p
       label: t('products.tabs.palletizing'),
       hasError: tabHasError('palletizing'),
       content: (
-        <ProductPalletizingTab register={register} errors={errors} options={options} />
+        <ProductPalletizingTab register={register} errors={errors} watch={watch} getValues={getValues} setValue={setValue} options={options} />
       ),
     },
   ];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { FieldErrors, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import Input from '../ui/Input';
 import { CreateProductForm } from '../../types';
 import { ProductFormOptions } from './ProductFormModal';
@@ -8,6 +8,9 @@ import { ProductFormOptions } from './ProductFormModal';
 interface Props {
   register: UseFormRegister<CreateProductForm>;
   errors: FieldErrors<CreateProductForm>;
+  watch: UseFormWatch<CreateProductForm>;
+  getValues: UseFormGetValues<CreateProductForm>;
+  setValue: UseFormSetValue<CreateProductForm>;
   options: ProductFormOptions;
 }
 
@@ -23,8 +26,17 @@ const PRINT_FLAGS = [
 
 const ROTATION_FLAGS = ['allowsRotation', 'allowsPartialRotation', 'mandatoryRotation'] as const;
 
-const ProductPalletizingTab: React.FC<Props> = ({ register, errors, options }) => {
+const ProductPalletizingTab: React.FC<Props> = ({ register, errors, watch, getValues, setValue, options }) => {
   const { t } = useTranslation();
+  const [boxesPerPackage, packagesPerPallet] = [Number(watch('boxesPerPackage')), Number(watch('packagesPerPallet'))];
+  const boxesPerPallet = boxesPerPackage > 0 && packagesPerPallet > 0 ? String(boxesPerPackage * packagesPerPallet) : '';
+
+  /** Paquetes por pallet follows paquetes por nivel × niveles once both are set; it stays editable afterwards. */
+  const syncPackagesPerPallet = (changed: 'packagesPerLevel' | 'levelsPerPallet') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const perLevel = Number(changed === 'packagesPerLevel' ? e.target.value : getValues('packagesPerLevel'));
+    const levels = Number(changed === 'levelsPerPallet' ? e.target.value : getValues('levelsPerPallet'));
+    if (perLevel > 0 && levels > 0) setValue('packagesPerPallet', perLevel * levels, { shouldDirty: true });
+  };
 
   return (
     <div className="space-y-4">
@@ -56,6 +68,26 @@ const ProductPalletizingTab: React.FC<Props> = ({ register, errors, options }) =
             ))}
           </select>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
+        <Input type="number" step={1} label={t('products.fields.boxesPerPackage')} {...register('boxesPerPackage')} error={errors.boxesPerPackage?.message} />
+        <Input type="number" step={1} label={t('products.fields.packagesPerPallet')} {...register('packagesPerPallet')} error={errors.packagesPerPallet?.message} />
+        <Input
+          type="number"
+          step={1}
+          label={t('products.fields.packagesPerLevel')}
+          {...register('packagesPerLevel', { onChange: syncPackagesPerPallet('packagesPerLevel') })}
+          error={errors.packagesPerLevel?.message}
+        />
+        <Input
+          type="number"
+          step={1}
+          label={t('products.fields.levelsPerPallet')}
+          {...register('levelsPerPallet', { onChange: syncPackagesPerPallet('levelsPerPallet') })}
+          error={errors.levelsPerPallet?.message}
+        />
+        <Input type="number" label={t('products.fields.boxesPerPallet')} value={boxesPerPallet} readOnly disabled data-testid="product-boxes-per-pallet" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
